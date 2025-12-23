@@ -1,0 +1,348 @@
+/* CSS Variables for theming */
+:root {
+  /* Cosmic palette (default) */
+  --bg-deep: #030308;
+  --bg-mid: #0a0a1a;
+  --accent-primary: #4fc3f7;
+  --accent-secondary: #7c4dff;
+  --accent-tertiary: #00e5ff;
+  --grid-color: rgba(79, 195, 247, 0.4);
+  --sphere-core: #ffffff;
+  --sphere-glow: #4fc3f7;
+  --text-primary: rgba(255, 255, 255, 0.9);
+  --text-secondary: rgba(255, 255, 255, 0.5);
+  --ui-bg: rgba(10, 10, 30, 0.85);
+  --ui-border: rgba(79, 195, 247, 0.2);
+}
+
+[data-palette="nebula"] {
+  --bg-deep: #080305;
+  --bg-mid: #1a0a12;
+  --accent-primary: #ff6b9d;
+  --accent-secondary: #ffa726;
+  --accent-tertiary: #ffee58;
+  --grid-color: rgba(255, 107, 157, 0.4);
+  --sphere-core: #ffffff;
+  --sphere-glow: #ff6b9d;
+  --ui-border: rgba(255, 107, 157, 0.2);
+}
+
+[data-palette="void"] {
+  --bg-deep: #000000;
+  --bg-mid: #0a0a0a;
+  --accent-primary: #ffffff;
+  --accent-secondary: #888888;
+  --accent-tertiary: #cccccc;
+  --grid-color: rgba(255, 255, 255, 0.25);
+  --sphere-core: #ffffff;
+  --sphere-glow: #ffffff;
+  --ui-border: rgba(255, 255, 255, 0.15);
+}
+
+/* Reset & Base */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-deep);
+  font-family: 'Instrument Sans', sans-serif;
+  color: var(--text-primary);
+  cursor: crosshair;
+}
+
+/* Canvas */
+#canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* UI Container */
+.ui-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 10;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* Title Block */
+.title-block {
+  pointer-events: auto;
+}
+
+.title-block h1 {
+  font-family: 'Space Mono', monospace;
+  font-size: clamp(1.5rem, 4vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent-primary);
+  text-shadow: 0 0 30px var(--accent-primary);
+  margin-bottom: 0.25rem;
+}
+
+.title-block .subtitle {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* Controls Panel */
+.controls-panel {
+  position: absolute;
+  top: 2rem;
+  right: 2rem;
+  background: var(--ui-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--ui-border);
+  border-radius: 12px;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  pointer-events: auto;
+  min-width: 200px;
+}
+
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.control-group label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+/* Switcher buttons */
+.switcher {
+  display: flex;
+  gap: 0.25rem;
+  background: rgba(0, 0, 0, 0.3);
+  padding: 0.25rem;
+  border-radius: 8px;
+}
+
+.switch-btn {
+  flex: 1;
+  padding: 0.5rem 0.75rem;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: 'Space Mono', monospace;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+
+.switch-btn:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.switch-btn.active {
+  background: var(--accent-primary);
+  color: var(--bg-deep);
+  font-weight: 700;
+}
+
+/* Range slider */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  background: var(--accent-primary);
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 0 10px var(--accent-primary);
+  transition: transform 0.15s ease;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  background: var(--accent-primary);
+  border-radius: 50%;
+  cursor: pointer;
+  border: none;
+  box-shadow: 0 0 10px var(--accent-primary);
+}
+
+/* Action buttons */
+.action-btn {
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--ui-border);
+  background: transparent;
+  color: var(--text-primary);
+  font-family: 'Space Mono', monospace;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+
+.action-btn:hover {
+  background: var(--accent-primary);
+  color: var(--bg-deep);
+  border-color: var(--accent-primary);
+}
+
+.control-group:last-child {
+  flex-direction: row;
+  gap: 0.5rem;
+}
+
+.control-group:last-child .action-btn {
+  flex: 1;
+}
+
+/* Instructions */
+.instructions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  pointer-events: auto;
+}
+
+.instruction {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.instruction kbd {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.65rem;
+  padding: 0.25rem 0.5rem;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--ui-border);
+  border-radius: 4px;
+  color: var(--accent-primary);
+}
+
+/* Velocity indicator for orbital injection */
+.velocity-indicator {
+  position: fixed;
+  pointer-events: none;
+  z-index: 100;
+  display: none;
+}
+
+.velocity-indicator.active {
+  display: block;
+}
+
+.velocity-indicator::before {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent-tertiary);
+  box-shadow: 0 0 20px var(--accent-tertiary);
+  transform: translate(-50%, -50%);
+}
+
+.velocity-indicator::after {
+  content: '';
+  position: absolute;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent-tertiary), transparent);
+  transform-origin: left center;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .ui-container {
+    padding: 1rem;
+  }
+
+  .controls-panel {
+    position: relative;
+    top: auto;
+    right: auto;
+    margin-top: 1rem;
+    align-self: flex-start;
+  }
+
+  .instructions {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+}
+
+/* Animations */
+@keyframes pulse-glow {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+@keyframes ripple {
+  0% {
+    transform: scale(0);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(4);
+    opacity: 0;
+  }
+}
+
+/* Loading state */
+.loading {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: 'Space Mono', monospace;
+  font-size: 0.875rem;
+  color: var(--accent-primary);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  animation: pulse-glow 1.5s ease-in-out infinite;
+}

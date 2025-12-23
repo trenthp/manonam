@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gravity Well</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="canvas"></canvas>
+
+  <div class="ui-container">
+    <!-- Title -->
+    <header class="title-block">
+      <h1>Gravity Well</h1>
+      <p class="subtitle">Interactive spacetime visualization</p>
+    </header>
+
+    <!-- Controls Panel -->
+    <div class="controls-panel">
+      <div class="control-group">
+        <label>Palette</label>
+        <div class="switcher" id="palette-switcher">
+          <button class="switch-btn active" data-palette="cosmic">Cosmic</button>
+          <button class="switch-btn" data-palette="nebula">Nebula</button>
+          <button class="switch-btn" data-palette="void">Void</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label>Grid</label>
+        <div class="switcher" id="grid-switcher">
+          <button class="switch-btn active" data-grid="circular">Circular</button>
+          <button class="switch-btn" data-grid="geodesic">Geodesic</button>
+          <button class="switch-btn" data-grid="cubic">Cubic</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label>Time: <span id="time-display">1.00x</span></label>
+        <input type="range" id="time-slider" min="0.05" max="3" step="0.05" value="1">
+      </div>
+
+      <div class="control-group">
+        <button class="action-btn" id="sound-toggle">
+          <span class="sound-on">Sound On</span>
+          <span class="sound-off" style="display:none">Sound Off</span>
+        </button>
+        <button class="action-btn" id="reset-btn">Reset</button>
+      </div>
+    </div>
+
+    <!-- Instructions -->
+    <div class="instructions">
+      <div class="instruction"><kbd>Drag</kbd> central mass to sculpt gravity</div>
+      <div class="instruction"><kbd>Click + Drag</kbd> anywhere to launch orbiter in 3D</div>
+      <div class="instruction"><kbd>Grab</kbd> orbiter to slingshot</div>
+      <div class="instruction"><kbd>Double-click</kbd> for gravity wave</div>
+      <div class="instruction"><kbd>Right-drag</kbd> rotate &middot; <kbd>Space</kbd>+<kbd>Right-drag</kbd> pan &middot; <kbd>Scroll</kbd> zoom</div>
+    </div>
+  </div>
+
+  <!-- Cursor indicator for orbital injection -->
+  <div class="velocity-indicator" id="velocity-indicator"></div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module" src="main.js"></script>
+</body>
+</html>
