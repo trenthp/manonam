@@ -2,6 +2,36 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 // ============================================================================
+// WEBGL CHECK & LOADER
+// ============================================================================
+
+function checkWebGL() {
+  try {
+    const canvas = document.createElement('canvas');
+    return !!(window.WebGLRenderingContext &&
+      (canvas.getContext('webgl') || canvas.getContext('experimental-webgl')));
+  } catch (e) {
+    return false;
+  }
+}
+
+if (!checkWebGL()) {
+  document.getElementById('loader').style.display = 'none';
+  document.getElementById('webgl-fallback').hidden = false;
+  throw new Error('WebGL not supported');
+}
+
+function hideLoader() {
+  const loader = document.getElementById('loader');
+  if (loader) {
+    loader.classList.add('hidden');
+    setTimeout(() => {
+      loader.style.display = 'none';
+    }, 500);
+  }
+}
+
+// ============================================================================
 // CONFIGURATION
 // ============================================================================
 
@@ -1470,11 +1500,21 @@ canvas.addEventListener('touchend', (e) => {
 // Palette switcher
 document.querySelectorAll('#palette-switcher .switch-btn').forEach(btn => {
   btn.addEventListener('click', () => {
-    document.querySelectorAll('#palette-switcher .switch-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('#palette-switcher .switch-btn').forEach(b => {
+      b.classList.remove('active');
+      b.setAttribute('aria-checked', 'false');
+    });
     btn.classList.add('active');
+    btn.setAttribute('aria-checked', 'true');
 
     const paletteName = btn.dataset.palette;
     setPalette(paletteName);
+
+    // Sync mobile button label
+    const mobileBtn = document.getElementById('palette-cycle');
+    if (mobileBtn) {
+      mobileBtn.setAttribute('aria-label', `Change color palette: ${paletteName.charAt(0).toUpperCase() + paletteName.slice(1)}`);
+    }
   });
 });
 
@@ -1501,10 +1541,21 @@ function setPalette(name) {
 // Grid switcher
 document.querySelectorAll('#grid-switcher .switch-btn').forEach(btn => {
   btn.addEventListener('click', () => {
-    document.querySelectorAll('#grid-switcher .switch-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('#grid-switcher .switch-btn').forEach(b => {
+      b.classList.remove('active');
+      b.setAttribute('aria-checked', 'false');
+    });
     btn.classList.add('active');
+    btn.setAttribute('aria-checked', 'true');
 
-    setGrid(btn.dataset.grid);
+    const gridName = btn.dataset.grid;
+    setGrid(gridName);
+
+    // Sync mobile button label
+    const mobileBtn = document.getElementById('grid-cycle');
+    if (mobileBtn) {
+      mobileBtn.setAttribute('aria-label', `Change grid: ${gridName.charAt(0).toUpperCase() + gridName.slice(1)}`);
+    }
   });
 });
 
@@ -1515,6 +1566,9 @@ const timeDisplay = document.getElementById('time-display');
 timeSlider.addEventListener('input', () => {
   state.timeScale = parseFloat(timeSlider.value);
   timeDisplay.textContent = state.timeScale.toFixed(2) + 'x';
+  // Update ARIA attributes for accessibility
+  timeSlider.setAttribute('aria-valuenow', state.timeScale);
+  timeSlider.setAttribute('aria-valuetext', state.timeScale.toFixed(2) + 'x speed');
 });
 
 // Sound toggle
@@ -1524,9 +1578,147 @@ soundToggle.addEventListener('click', () => {
   const enabled = !state.soundEnabled;
   audio.setEnabled(enabled);
 
-  soundToggle.querySelector('.sound-on').style.display = enabled ? 'inline' : 'none';
-  soundToggle.querySelector('.sound-off').style.display = enabled ? 'none' : 'inline';
+  // Update visual state
+  const soundOn = soundToggle.querySelector('.sound-on');
+  const soundOff = soundToggle.querySelector('.sound-off');
+  soundOn.style.display = enabled ? 'inline' : 'none';
+  soundOff.style.display = enabled ? 'none' : 'inline';
+
+  // Update ARIA attributes for accessibility
+  soundToggle.setAttribute('aria-pressed', enabled);
+  soundOn.setAttribute('aria-hidden', !enabled);
+  soundOff.setAttribute('aria-hidden', enabled);
+
+  // Sync mobile button
+  const mobileBtn = document.getElementById('sound-toggle-mobile');
+  if (mobileBtn) {
+    const mobileIconOn = mobileBtn.querySelector('.sound-icon-on');
+    const mobileIconOff = mobileBtn.querySelector('.sound-icon-off');
+    mobileIconOn.style.display = enabled ? 'block' : 'none';
+    mobileIconOff.style.display = enabled ? 'none' : 'block';
+    mobileBtn.setAttribute('aria-pressed', enabled);
+  }
 });
+
+// Instructions toggle
+const instructionsToggle = document.getElementById('instructions-toggle');
+const instructionsPanel = document.getElementById('instructions-panel');
+instructionsToggle.addEventListener('click', () => {
+  const expanded = instructionsToggle.getAttribute('aria-expanded') === 'true';
+  instructionsToggle.setAttribute('aria-expanded', !expanded);
+  instructionsPanel.hidden = expanded;
+});
+
+// ============================================================================
+// MOBILE CONTROLS
+// ============================================================================
+
+const palettes = ['cosmic', 'nebula', 'void'];
+const grids = ['circular', 'geodesic', 'cubic'];
+
+// Palette cycle button
+const paletteCycleBtn = document.getElementById('palette-cycle');
+if (paletteCycleBtn) {
+  paletteCycleBtn.addEventListener('click', () => {
+    audio.init();
+    const currentIndex = palettes.indexOf(state.currentPalette);
+    const nextIndex = (currentIndex + 1) % palettes.length;
+    const nextPalette = palettes[nextIndex];
+
+    // Update state and visuals
+    setPalette(nextPalette);
+
+    // Update aria-label
+    paletteCycleBtn.setAttribute('aria-label', `Change color palette: ${nextPalette.charAt(0).toUpperCase() + nextPalette.slice(1)}`);
+
+    // Sync desktop buttons
+    document.querySelectorAll('#palette-switcher .switch-btn').forEach(btn => {
+      btn.classList.remove('active');
+      btn.setAttribute('aria-checked', 'false');
+      if (btn.dataset.palette === nextPalette) {
+        btn.classList.add('active');
+        btn.setAttribute('aria-checked', 'true');
+      }
+    });
+  });
+}
+
+// Grid cycle button
+const gridCycleBtn = document.getElementById('grid-cycle');
+if (gridCycleBtn) {
+  gridCycleBtn.addEventListener('click', () => {
+    audio.init();
+    const currentIndex = grids.indexOf(state.currentGrid);
+    const nextIndex = (currentIndex + 1) % grids.length;
+    const nextGrid = grids[nextIndex];
+
+    // Update grid
+    setGrid(nextGrid);
+
+    // Update aria-label
+    gridCycleBtn.setAttribute('aria-label', `Change grid: ${nextGrid.charAt(0).toUpperCase() + nextGrid.slice(1)}`);
+
+    // Sync desktop buttons
+    document.querySelectorAll('#grid-switcher .switch-btn').forEach(btn => {
+      btn.classList.remove('active');
+      btn.setAttribute('aria-checked', 'false');
+      if (btn.dataset.grid === nextGrid) {
+        btn.classList.add('active');
+        btn.setAttribute('aria-checked', 'true');
+      }
+    });
+  });
+}
+
+// Mobile sound toggle
+const soundToggleMobile = document.getElementById('sound-toggle-mobile');
+if (soundToggleMobile) {
+  soundToggleMobile.addEventListener('click', () => {
+    audio.init();
+    const enabled = !state.soundEnabled;
+    audio.setEnabled(enabled);
+
+    // Update mobile button
+    const soundIconOn = soundToggleMobile.querySelector('.sound-icon-on');
+    const soundIconOff = soundToggleMobile.querySelector('.sound-icon-off');
+    soundIconOn.style.display = enabled ? 'block' : 'none';
+    soundIconOff.style.display = enabled ? 'none' : 'block';
+    soundToggleMobile.setAttribute('aria-pressed', enabled);
+
+    // Sync desktop button
+    const soundOn = soundToggle.querySelector('.sound-on');
+    const soundOff = soundToggle.querySelector('.sound-off');
+    soundOn.style.display = enabled ? 'inline' : 'none';
+    soundOff.style.display = enabled ? 'none' : 'inline';
+    soundToggle.setAttribute('aria-pressed', enabled);
+    soundOn.setAttribute('aria-hidden', !enabled);
+    soundOff.setAttribute('aria-hidden', enabled);
+  });
+}
+
+// Panel toggle (show/hide full controls)
+const panelToggle = document.getElementById('panel-toggle');
+const controlsPanel = document.getElementById('controls');
+if (panelToggle && controlsPanel) {
+  panelToggle.addEventListener('click', () => {
+    const isHidden = controlsPanel.getAttribute('data-mobile-hidden') === 'true';
+    controlsPanel.setAttribute('data-mobile-hidden', !isHidden);
+    panelToggle.setAttribute('aria-expanded', isHidden);
+    panelToggle.setAttribute('aria-label', isHidden ? 'Close settings panel' : 'Open settings panel');
+  });
+
+  // Close panel when clicking outside (on mobile)
+  document.addEventListener('click', (e) => {
+    if (window.innerWidth <= 768) {
+      const isOpen = controlsPanel.getAttribute('data-mobile-hidden') === 'false';
+      if (isOpen && !controlsPanel.contains(e.target) && !panelToggle.contains(e.target)) {
+        controlsPanel.setAttribute('data-mobile-hidden', 'true');
+        panelToggle.setAttribute('aria-expanded', 'false');
+        panelToggle.setAttribute('aria-label', 'Open settings panel');
+      }
+    }
+  });
+}
 
 // Reset button
 document.getElementById('reset-btn').addEventListener('click', () => {
@@ -1609,5 +1801,6 @@ window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
-// Start
+// Hide loader and start
+hideLoader();
 animate();

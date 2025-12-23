@@ -2,69 +2,173 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gravity Well</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Interactive 3D visualization of spacetime curvature and gravity wells. Explore how mass bends space.">
+  <title>Gravity Well - Interactive Spacetime Visualization</title>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Gravity Well - Interactive Spacetime Visualization">
+  <meta property="og:description" content="Explore how mass bends spacetime in this interactive 3D visualization. Drag to adjust gravity, launch orbiters, and create gravitational waves.">
+  <meta property="og:image" content="og-image.png">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Gravity Well - Interactive Spacetime Visualization">
+  <meta name="twitter:description" content="Explore how mass bends spacetime in this interactive 3D visualization.">
+  <meta name="twitter:image" content="og-image.png">
+
+  <!-- Theme color for mobile browsers -->
+  <meta name="theme-color" content="#000000">
+
+  <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <canvas id="canvas"></canvas>
+  <!-- Skip link for keyboard users -->
+  <a href="#controls" class="skip-link">Skip to controls</a>
 
-  <div class="ui-container">
-    <!-- Title -->
-    <header class="title-block">
-      <h1>Gravity Well</h1>
-      <p class="subtitle">Interactive spacetime visualization</p>
-    </header>
-
-    <!-- Controls Panel -->
-    <div class="controls-panel">
-      <div class="control-group">
-        <label>Palette</label>
-        <div class="switcher" id="palette-switcher">
-          <button class="switch-btn active" data-palette="cosmic">Cosmic</button>
-          <button class="switch-btn" data-palette="nebula">Nebula</button>
-          <button class="switch-btn" data-palette="void">Void</button>
-        </div>
+  <!-- Loading indicator -->
+  <div id="loader" class="loader" aria-live="polite" aria-label="Loading visualization">
+    <div class="loader-content">
+      <div class="loader-rings">
+        <div class="loader-ring"></div>
+        <div class="loader-ring"></div>
+        <div class="loader-ring"></div>
       </div>
-
-      <div class="control-group">
-        <label>Grid</label>
-        <div class="switcher" id="grid-switcher">
-          <button class="switch-btn active" data-grid="circular">Circular</button>
-          <button class="switch-btn" data-grid="geodesic">Geodesic</button>
-          <button class="switch-btn" data-grid="cubic">Cubic</button>
-        </div>
-      </div>
-
-      <div class="control-group">
-        <label>Time: <span id="time-display">1.00x</span></label>
-        <input type="range" id="time-slider" min="0.05" max="3" step="0.05" value="1">
-      </div>
-
-      <div class="control-group">
-        <button class="action-btn" id="sound-toggle">
-          <span class="sound-on">Sound On</span>
-          <span class="sound-off" style="display:none">Sound Off</span>
-        </button>
-        <button class="action-btn" id="reset-btn">Reset</button>
-      </div>
-    </div>
-
-    <!-- Instructions -->
-    <div class="instructions">
-      <div class="instruction"><kbd>Drag</kbd> central mass to sculpt gravity</div>
-      <div class="instruction"><kbd>Click + Drag</kbd> anywhere to launch orbiter in 3D</div>
-      <div class="instruction"><kbd>Grab</kbd> orbiter to slingshot</div>
-      <div class="instruction"><kbd>Double-click</kbd> for gravity wave</div>
-      <div class="instruction"><kbd>Right-drag</kbd> rotate &middot; <kbd>Space</kbd>+<kbd>Right-drag</kbd> pan &middot; <kbd>Scroll</kbd> zoom</div>
+      <p class="loader-text">Initializing</p>
     </div>
   </div>
 
-  <!-- Cursor indicator for orbital injection -->
-  <div class="velocity-indicator" id="velocity-indicator"></div>
+  <!-- WebGL fallback -->
+  <div id="webgl-fallback" class="fallback" hidden>
+    <div class="fallback-content">
+      <h2>WebGL Required</h2>
+      <p>This visualization requires WebGL, which isn't available in your browser.</p>
+      <p>Try updating your browser or enabling hardware acceleration.</p>
+    </div>
+  </div>
+
+  <!-- No JavaScript fallback -->
+  <noscript>
+    <div class="fallback">
+      <div class="fallback-content">
+        <h2>JavaScript Required</h2>
+        <p>This interactive visualization requires JavaScript to run.</p>
+        <p>Please enable JavaScript in your browser settings.</p>
+      </div>
+    </div>
+  </noscript>
+
+  <!-- Main visualization -->
+  <canvas id="canvas" aria-label="Interactive 3D gravity well visualization. Use mouse to interact with the central mass and create orbiters."></canvas>
+
+  <div class="ui-container" role="main">
+    <!-- Title -->
+    <header class="title-block">
+      <div>
+        <h1>Gravity Well</h1>
+        <p class="subtitle" aria-label="Subtitle">Spacetime Curvature</p>
+      </div>
+    </header>
+
+    <!-- Mobile Icon Bar -->
+    <nav class="mobile-controls" id="mobile-controls" aria-label="Quick controls">
+      <button class="icon-btn" id="palette-cycle" aria-label="Change color palette: Cosmic" data-tooltip="Palette">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="5"/>
+          <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+        </svg>
+      </button>
+      <button class="icon-btn" id="grid-cycle" aria-label="Change grid: Circular" data-tooltip="Grid">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <circle cx="12" cy="12" r="6"/>
+          <circle cx="12" cy="12" r="2"/>
+        </svg>
+      </button>
+      <button class="icon-btn" id="sound-toggle-mobile" aria-label="Toggle sound" aria-pressed="true" data-tooltip="Sound">
+        <svg class="sound-icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+          <path d="M19.07 4.93a10 10 0 010 14.14M15.54 8.46a5 5 0 010 7.07"/>
+        </svg>
+        <svg class="sound-icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+          <line x1="23" y1="9" x2="17" y2="15"/>
+          <line x1="17" y1="9" x2="23" y2="15"/>
+        </svg>
+      </button>
+      <button class="icon-btn" id="panel-toggle" aria-label="Open settings panel" aria-expanded="false" data-tooltip="Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/>
+        </svg>
+      </button>
+    </nav>
+
+    <!-- Controls Panel -->
+    <section class="controls-panel" id="controls" aria-label="Simulation controls" data-mobile-hidden="true">
+      <div class="control-group" role="group" aria-labelledby="palette-label">
+        <label id="palette-label">Palette</label>
+        <div class="switcher" id="palette-switcher" role="radiogroup" aria-labelledby="palette-label">
+          <button class="switch-btn active" data-palette="cosmic" role="radio" aria-checked="true">Cosmic</button>
+          <button class="switch-btn" data-palette="nebula" role="radio" aria-checked="false">Nebula</button>
+          <button class="switch-btn" data-palette="void" role="radio" aria-checked="false">Void</button>
+        </div>
+      </div>
+
+      <div class="control-group" role="group" aria-labelledby="grid-label">
+        <label id="grid-label">Grid</label>
+        <div class="switcher" id="grid-switcher" role="radiogroup" aria-labelledby="grid-label">
+          <button class="switch-btn active" data-grid="circular" role="radio" aria-checked="true">Circular</button>
+          <button class="switch-btn" data-grid="geodesic" role="radio" aria-checked="false">Geodesic</button>
+          <button class="switch-btn" data-grid="cubic" role="radio" aria-checked="false">Cubic</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label for="time-slider">Time: <span id="time-display" aria-live="polite">1.00x</span></label>
+        <input type="range" id="time-slider" min="0.05" max="3" step="0.05" value="1" aria-valuemin="0.05" aria-valuemax="3" aria-valuenow="1" aria-valuetext="1x speed">
+      </div>
+
+      <div class="control-group button-group">
+        <button class="action-btn" id="sound-toggle" aria-pressed="true" aria-label="Toggle sound">
+          <span class="sound-on" aria-hidden="false">Sound On</span>
+          <span class="sound-off" style="display:none" aria-hidden="true">Sound Off</span>
+        </button>
+        <button class="action-btn" id="reset-btn" aria-label="Reset simulation">Reset</button>
+      </div>
+
+      <!-- Collapsible Instructions -->
+      <div class="instructions-container">
+        <button class="instructions-toggle" id="instructions-toggle" aria-expanded="false" aria-controls="instructions-panel">
+          <span class="toggle-text">Controls</span>
+          <span class="toggle-icon" aria-hidden="true"></span>
+        </button>
+        <div class="instructions-panel" id="instructions-panel" role="region" aria-label="Interaction instructions" hidden>
+          <p class="instruction"><kbd>Drag</kbd> <span>mass to sculpt gravity</span></p>
+          <p class="instruction"><kbd>Click+Drag</kbd> <span>launch orbiter</span></p>
+          <p class="instruction"><kbd>Grab</kbd> <span>orbiter to slingshot</span></p>
+          <p class="instruction"><kbd>Dbl-click</kbd> <span>gravity wave</span></p>
+          <p class="instruction"><kbd>Right-drag</kbd> <span>rotate view</span></p>
+          <p class="instruction"><kbd>Space+Drag</kbd> <span>pan view</span></p>
+          <p class="instruction"><kbd>Scroll</kbd> <span>zoom</span></p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Cursor indicator for orbital injection (decorative) -->
+  <div class="velocity-indicator" id="velocity-indicator" aria-hidden="true"></div>
+
+  <!-- Screen reader announcements -->
+  <div id="sr-announcements" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
   <script type="importmap">
     {
